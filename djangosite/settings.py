@@ -12,7 +12,12 @@ SECRET_KEY = 'django-insecure-z8s(a_jezgvl)h%ahu4v1!rntv7r_vqkeyq^!(u6-^69%@!*wf
 
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver']
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    'testserver',
+    'recircle-marketplace-cuf145x4u-sri-varshini1.vercel.app',
+]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
