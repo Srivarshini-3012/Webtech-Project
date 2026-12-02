@@ -1,0 +1,169 @@
+{% extends 'djangoapp/base.html' %}
+
+{% block title %}Buyer Dashboard | ReCircle{% endblock %}
+
+{% block content %}
+  <!-- Welcome & Profile -->
+  <section class="card-section">
+    <div class="profile-header">
+      {% if request.user.userprofile.profile_image %}
+        <img src="{{ request.user.userprofile.profile_image.url }}" class="profile-avatar" alt="Profile Picture">
+      {% elif request.user.userprofile.avatar_type == 'male' %}
+        <div class="profile-avatar-default">M</div>
+      {% elif request.user.userprofile.avatar_type == 'female' %}
+        <div class="profile-avatar-default">F</div>
+      {% else %}
+        <div class="profile-avatar-default">{{ request.user.username|first|upper }}</div>
+      {% endif %}
+
+      <div>
+        <h2 style="border-left: none; padding-left: 0; margin-bottom: 4px;">
+          Welcome, {{ request.user.get_full_name|default:request.user.username }}!
+        </h2>
+        <p class="muted">
+          Buyer Dashboard &middot; City: {{ request.user.userprofile.city|default:"Not set" }}
+        </p>
+        <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <a href="{% url 'products' %}" class="btn btn-primary btn-sm">Browse All Products</a>
+          <a href="{% url 'edit_profile' %}" class="btn btn-outline btn-sm">Edit Profile</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Session & Cookie Demonstration (Unit 4) -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value">{{ visit_count }}</div>
+      <div class="stat-label">Dashboard visits in current session (Django Session)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="font-size: 1.15rem;">
+        {% if last_visit %}{{ last_visit }}{% else %}First recorded visit{% endif %}
+      </div>
+      <div class="stat-label">Previous visit timestamp (HTTP Cookie)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ orders|length }}</div>
+      <div class="stat-label">Total Bookings Placed</div>
+    </div>
+  </div>
+
+  {% if selected_product %}
+    <section class="card-section">
+      <h2>Selected Product Ready to Book</h2>
+      <p><strong>{{ selected_product.product_name }}</strong> &mdash; ₹{{ selected_product.price }} ({{ selected_product.location }})</p>
+      <a href="{% url 'book_product' selected_product.id %}" class="btn btn-primary" style="margin-top: 10px;">
+        Proceed to Booking Form
+      </a>
+    </section>
+  {% endif %}
+
+  <!-- Buyer's Orders (Read + Delete/Cancel) -->
+  <section class="card-section">
+    <h2>My Bookings &amp; Orders ({{ orders|length }})</h2>
+    {% if orders %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Product</th>
+              <th>Seller</th>
+              <th>Handover Method</th>
+              <th>Amount (₹)</th>
+              <th>Status</th>
+              <th>Booked On</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td>#{{ order.id }}</td>
+                <td>
+                  <a href="{% url 'product_detail' order.product.id %}">
+                    <strong>{{ order.product.product_name }}</strong>
+                  </a>
+                </td>
+                <td>{{ order.product.seller_display_name }}</td>
+                <td>{{ order.delivery_option.label|default:"Standard" }}</td>
+                <td>₹{{ order.total_amount }}</td>
+                <td>
+                  <span class="badge badge-{{ order.order_status }}">{{ order.get_order_status_display }}</span>
+                </td>
+                <td>{{ order.booked_at|date:"d M Y, H:i" }}</td>
+                <td>
+                  {% if order.order_status == 'confirmed' %}
+                    <form method="POST"
+                          action="{% url 'cancel_order' order.id %}"
+                          onsubmit="return confirm('Cancel this booking and release the item back to available?');">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-danger btn-sm">Cancel Booking</button>
+                    </form>
+                  {% else %}
+                    <span class="muted">Completed</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">You haven't booked any products yet. Visit Browse Products to find a deal.</p>
+    {% endif %}
+  </section>
+
+  <!-- Buyer's Wishlist -->
+  <section class="card-section">
+    <h2>My Saved Wishlist (<span id="wishlistCount">{{ wishlist_items|length }}</span>)</h2>
+    <p id="wishlistEmpty" class="muted {% if wishlist_items %}hidden{% endif %}">
+      No saved items yet.
+    </p>
+    <ul id="wishlistList" class="wishlist-items">
+      {% for item in wishlist_items %}
+        <li data-product-id="{{ item.product.id }}">
+          <a href="{% url 'product_detail' item.product.id %}">{{ item.product.product_name }}</a>
+          <button type="button"
+                  class="wishlist-btn added"
+                  data-product="{{ item.product.product_name }}"
+                  data-product-id="{{ item.product.id }}"
+                  data-url="{% url 'wishlist_action' item.product.id %}">
+            Remove
+          </button>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <!-- Latest Available Items -->
+  <section class="card-section">
+    <h2>Fresh Available Listings</h2>
+    {% if products %}
+      <div class="products-grid">
+        {% for product in products %}
+          <article class="product-card">
+            <div class="product-thumb">
+              {% if product.product_image %}
+                <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}">
+              {% else %}
+                <span class="no-image">No image uploaded</span>
+              {% endif %}
+            </div>
+            <h3><a href="{% url 'product_detail' product.id %}">{{ product.product_name }}</a></h3>
+            <p class="muted">{{ product.category.name }} &middot; {{ product.get_condition_display }}</p>
+            <p class="price-tag">₹{{ product.price }}</p>
+            <p class="muted">Seller: {{ product.seller_display_name }} ({{ product.location }})</p>
+            <div class="card-actions">
+              <a href="{% url 'product_detail' product.id %}" class="btn btn-outline btn-sm">Details</a>
+              <a href="{% url 'book_product' product.id %}" class="btn btn-primary btn-sm">Book Now</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">No available listings at the moment.</p>
+    {% endif %}
+  </section>
+{% endblock %}

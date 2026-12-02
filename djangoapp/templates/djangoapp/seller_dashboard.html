@@ -1,0 +1,146 @@
+{% extends 'djangoapp/base.html' %}
+
+{% block title %}Seller Dashboard | ReCircle{% endblock %}
+
+{% block content %}
+  <section class="card-section">
+    <div class="profile-header">
+      {% if request.user.userprofile.profile_image %}
+        <img src="{{ request.user.userprofile.profile_image.url }}" class="profile-avatar" alt="Profile Picture">
+      {% else %}
+        <div class="profile-avatar-default">{{ request.user.username|first|upper }}</div>
+      {% endif %}
+
+      <div>
+        <h2 style="border-left: none; padding-left: 0; margin-bottom: 4px;">
+          Seller Hub: {{ request.user.get_full_name|default:request.user.username }}
+        </h2>
+        <p class="muted">Manage your listings, track incoming bookings, and update product details.</p>
+        <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <a href="{% url 'sell' %}" class="btn btn-primary">+ Add New Product</a>
+          <a href="{% url 'edit_profile' %}" class="btn btn-outline">Edit Profile</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Summary Metrics -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value">{{ summary.total|default:0 }}</div>
+      <div class="stat-label">Total Listings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ summary.available|default:0 }}</div>
+      <div class="stat-label">Available Now</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ summary.booked|default:0 }}</div>
+      <div class="stat-label">Booked</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ summary.sold|default:0 }}</div>
+      <div class="stat-label">Completed / Sold</div>
+    </div>
+  </div>
+
+  <!-- Incoming Orders -->
+  <section class="card-section">
+    <h2>Incoming Bookings ({{ incoming_orders|length }})</h2>
+    {% if incoming_orders %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Product</th>
+              <th>Buyer</th>
+              <th>Phone &amp; Address</th>
+              <th>Delivery</th>
+              <th>Amount (₹)</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in incoming_orders %}
+              <tr>
+                <td>#{{ order.id }}</td>
+                <td><a href="{% url 'product_detail' order.product.id %}">{{ order.product.product_name }}</a></td>
+                <td>{{ order.buyer_name }} (@{{ order.buyer.username }})</td>
+                <td>{{ order.buyer_phone }}<br><span class="muted">{{ order.buyer_address }}</span></td>
+                <td>{{ order.delivery_option.label|default:"Standard" }}</td>
+                <td>₹{{ order.total_amount }}</td>
+                <td><span class="badge badge-{{ order.order_status }}">{{ order.get_order_status_display }}</span></td>
+                <td>
+                  {% if order.order_status == 'confirmed' %}
+                    <form method="POST" action="{% url 'complete_order' order.id %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-primary btn-sm">Mark Completed</button>
+                    </form>
+                  {% else %}
+                    <span class="muted">Done</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">No orders received yet.</p>
+    {% endif %}
+  </section>
+
+  <!-- Seller's Products -->
+  <section class="card-section">
+    <h2>My Listed Products</h2>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+      <a href="{% url 'seller_dashboard' %}" class="btn btn-sm {% if status_filter == 'all' %}btn-primary{% else %}btn-outline{% endif %}">All</a>
+      <a href="?status=available" class="btn btn-sm {% if status_filter == 'available' %}btn-primary{% else %}btn-outline{% endif %}">Available</a>
+      <a href="?status=booked" class="btn btn-sm {% if status_filter == 'booked' %}btn-primary{% else %}btn-outline{% endif %}">Booked</a>
+      <a href="?status=sold" class="btn btn-sm {% if status_filter == 'sold' %}btn-primary{% else %}btn-outline{% endif %}">Sold</a>
+    </div>
+
+    {% if products %}
+      <div class="products-grid">
+        {% for product in products %}
+          <article class="product-card">
+            <div class="product-thumb">
+              {% if product.product_image %}
+                <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}">
+              {% else %}
+                <span class="no-image">No image uploaded</span>
+              {% endif %}
+            </div>
+            <div>
+              <span class="badge badge-{{ product.status }}">{{ product.get_status_display }}</span>
+            </div>
+            <h3><a href="{% url 'product_detail' product.id %}">{{ product.product_name }}</a></h3>
+            <p class="muted">{{ product.category.name }} &middot; {{ product.get_condition_display }}</p>
+            <p class="price-tag">₹{{ product.price }}</p>
+            <p class="muted">Location: {{ product.location }}</p>
+            <p>{{ product.description|truncatewords:18 }}</p>
+
+            {% if product.product_document %}
+              <p><a href="{{ product.product_document.url }}" download>Download PDF Spec</a></p>
+            {% endif %}
+
+            <div class="card-actions">
+              <a href="{% url 'edit_product' product.id %}" class="btn btn-accent btn-sm">Edit</a>
+              <form method="POST"
+                    action="{% url 'delete_product' product.id %}"
+                    onsubmit="return confirm('Delete this listing permanently?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">No products in this view. Click "+ Add New Product" to list an item.</p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'djangoapp/base.html' %}
+
+{% block title %}Contact Us | ReCircle{% endblock %}
+
+{% block content %}
+  <section class="card-section" style="max-width: 720px; margin: 0 auto 24px;">
+    <h2>Contact Us</h2>
+    <p class="muted" style="margin-bottom: 18px;">
+      Have a question, feedback, or report about a listing? Send a message below and we will store your inquiry in our support queue.
+    </p>
+
+    <form id="contactForm" method="POST" action="{% url 'contact' %}" novalidate>
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-primary">Send Message</button>
+      <p id="contactFormStatus" class="form-message"></p>
+    </form>
+  </section>
+{% endblock %}

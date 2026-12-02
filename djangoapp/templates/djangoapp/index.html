@@ -1,0 +1,206 @@
+{% extends 'djangoapp/base.html' %}
+
+{% block title %}ReCircle | Home{% endblock %}
+
+{% block content %}
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="hero-content">
+      <h2 id="heroHeading">Buy and Sell Second-hand Products Easily</h2>
+      <p id="heroDesc">
+        ReCircle is a community marketplace where you can pick up affordable pre-owned
+        goods and pass along items you no longer need. Shop thoughtfully, save money,
+        and keep useful things in circulation.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="{% url 'products' %}" class="btn btn-primary">Browse Products</a>
+
+        {% if user.is_authenticated and user.userprofile.role == 'seller' %}
+          <a href="{% url 'sell' %}" class="btn btn-accent">Sell an Item</a>
+        {% elif not user.is_authenticated %}
+          <a href="{% url 'signup' %}" class="btn btn-accent">Join ReCircle</a>
+        {% endif %}
+      </div>
+
+      <button id="likeBtn" type="button" class="like-btn">
+        Like this page (<span id="likeCount">128</span>)
+      </button>
+    </div>
+
+    <div class="hero-media">
+      <img id="heroImg"
+           src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=450&fit=crop"
+           alt="People exchanging second-hand products">
+    </div>
+  </section>
+
+  <!-- LIVE DATABASE STATS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.available_listings }}</div>
+      <div class="stat-label">Available Listings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.total_sellers }}</div>
+      <div class="stat-label">Registered Sellers</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.completed_orders }}</div>
+      <div class="stat-label">Items Re-homed</div>
+    </div>
+  </div>
+
+  <!-- LATEST LISTINGS FROM DATABASE -->
+  <section class="card-section">
+    <h2>Recently Listed Items</h2>
+    {% if featured_products %}
+      <div class="products-grid">
+        {% for product in featured_products %}
+          <article class="product-card">
+            <div class="product-thumb">
+              {% if product.product_image %}
+                <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}">
+              {% else %}
+                <span class="no-image">No image uploaded</span>
+              {% endif %}
+            </div>
+            <h3>
+              <a href="{% url 'product_detail' product.id %}">{{ product.product_name }}</a>
+            </h3>
+            <p class="muted">{{ product.category.name }} &middot; {{ product.get_condition_display }}</p>
+            <p class="price-tag">₹{{ product.price }}</p>
+            <p class="muted">Location: {{ product.location }}</p>
+            <div class="card-actions">
+              <a href="{% url 'product_detail' product.id %}" class="btn btn-outline btn-sm">View Details</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">No active listings right now. Check back soon!</p>
+    {% endif %}
+  </section>
+
+  <!-- WHY CHOOSE US -->
+  <section id="about" class="card-section">
+    <h2>Why Choose ReCircle?</h2>
+    <div class="card-group">
+      <article class="info-card">
+        <img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=400&h=240&fit=crop"
+             alt="Fair community prices">
+        <h3>Affordable Prices</h3>
+        <p>Find well-kept items at honest second-hand prices directly from local sellers.</p>
+      </article>
+      <article class="info-card">
+        <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=400&h=240&fit=crop"
+             alt="Eco-friendly reuse">
+        <h3>Eco-Friendly Reuse</h3>
+        <p>Extending the life of everyday electronics, books, and furniture cuts down waste.</p>
+      </article>
+      <article class="info-card">
+        <img src="https://images.unsplash.com/photo-1521791055366-0d553872125f?w=400&h=240&fit=crop"
+             alt="Role-verified accounts">
+        <h3>Trusted Community</h3>
+        <p>Separate buyer and seller dashboards with verified listings, reviews, and booking records.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works" class="card-section">
+    <h2>How It Works</h2>
+    <ol style="margin-left: 22px;">
+      <li><strong>Sign Up:</strong> Choose a Buyer or Seller account and set a recovery question.</li>
+      <li><strong>List or Search:</strong> Sellers post items with photos and PDF specs; buyers filter by category, condition, and budget.</li>
+      <li><strong>Book Safely:</strong> Buyers select a handover method and lock the item atomically.</li>
+      <li><strong>Complete &amp; Review:</strong> Complete the exchange and leave a star rating for the community.</li>
+    </ol>
+  </section>
+
+  <!-- INTERACTIVE CATEGORY PREVIEW -->
+  <section id="categories" class="card-section">
+    <h2>Popular Categories</h2>
+    <p class="muted" style="margin-bottom: 14px;">Click a category card to preview it in the banner above, or filter the catalog.</p>
+    <div class="card-group">
+      <figure class="category-figure"
+              data-category="Electronics"
+              data-img="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=800&h=450&fit=crop"
+              data-desc="Laptops, accessories, and everyday tech tested and priced for students and professionals.">
+        <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400&h=240&fit=crop"
+             alt="Second-hand electronics">
+        <figcaption>Electronics</figcaption>
+      </figure>
+
+      <figure class="category-figure"
+              data-category="Furniture"
+              data-img="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=800&h=450&fit=crop"
+              data-desc="Sturdy tables, chairs, sofas, and storage pieces ready for a second home.">
+        <img src="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=400&h=240&fit=crop"
+             alt="Second-hand furniture">
+        <figcaption>Furniture</figcaption>
+      </figure>
+
+      <figure class="category-figure"
+              data-category="Books &amp; Study Gear"
+              data-img="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=800&h=450&fit=crop"
+              data-desc="Novels, textbooks, and study materials passed on at pocket-friendly prices.">
+        <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=400&h=240&fit=crop"
+             alt="Second-hand books">
+        <figcaption>Books</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- FAQ ACCORDION -->
+  <section id="faq" class="card-section">
+    <h2>Frequently Asked Questions</h2>
+
+    <div class="faq-item">
+      <button type="button" class="faq-toggle">
+        <span>Is it safe to buy second-hand items on ReCircle?</span>
+        <span class="faq-icon">+</span>
+      </button>
+      <p class="faq-answer hidden">
+        Yes. Every seller has a public profile showing their city, past reviews, and listing history.
+        We always encourage inspecting items in person or reviewing uploaded PDF condition documents.
+      </p>
+    </div>
+
+    <div class="faq-item">
+      <button type="button" class="faq-toggle">
+        <span>How does product booking prevent double orders?</span>
+        <span class="faq-icon">+</span>
+      </button>
+      <p class="faq-answer hidden">
+        When a buyer confirms a booking, ReCircle uses an atomic database transaction and row-level lock
+        so the same item cannot be booked twice.
+      </p>
+    </div>
+
+    <div class="faq-item">
+      <button type="button" class="faq-toggle">
+        <span>Is listing an item free?</span>
+        <span class="faq-icon">+</span>
+      </button>
+      <p class="faq-answer hidden">
+        Creating a listing is completely free. Our Sell form includes a live 5% service-fee calculator
+        to estimate your net payout once a deal closes.
+      </p>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section id="newsletter" class="card-section">
+    <h2>Stay Updated</h2>
+    <p class="muted" style="margin-bottom: 12px;">Subscribe for weekly updates on newly listed items.</p>
+    <form id="newsletterForm" style="max-width: 440px;">
+      <div class="form-group">
+        <label for="subEmail">Email Address</label>
+        <input type="text" id="subEmail" placeholder="you@example.com">
+      </div>
+      <button type="submit" class="btn btn-primary">Subscribe</button>
+      <p id="newsletterMsg" class="form-message"></p>
+    </form>
+  </section>
+{% endblock %}

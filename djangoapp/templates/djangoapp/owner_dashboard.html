@@ -1,0 +1,623 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReCircle Admin | Owner Dashboard</title>
+  <link rel="stylesheet" href="{% static 'djangoapp/css/style.css' %}">
+  <style>
+    body.admin-body {
+      background-color: #f4f7f5;
+      color: #222222;
+    }
+
+    .admin-topbar {
+      background-color: #216b43;
+      color: #ffffff;
+      padding: 15px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .admin-topbar-brand {
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-decoration: none;
+      font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+    }
+
+    .admin-topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .admin-topbar-links a,
+    .admin-topbar-links button {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 500;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      font-family: inherit;
+    }
+
+    .admin-topbar-links a:hover,
+    .admin-topbar-links button:hover {
+      text-decoration: underline;
+    }
+
+    .admin-container {
+      width: 94%;
+      max-width: 1320px;
+      margin: 28px auto 40px;
+      flex: 1;
+    }
+
+    .admin-hero-title {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #111111;
+      margin-bottom: 4px;
+      font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+    }
+
+    .admin-hero-subtitle {
+      color: #4b5563;
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 22px 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e7ece9;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 118px;
+    }
+
+    .kpi-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #4b5563;
+      margin-bottom: 14px;
+    }
+
+    .kpi-number {
+      font-size: 1.95rem;
+      font-weight: 700;
+      color: #216b43;
+      line-height: 1.1;
+    }
+
+    .admin-section {
+      margin-bottom: 30px;
+    }
+
+    .admin-section-heading {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #111111;
+      margin-bottom: 12px;
+      font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+    }
+
+    .admin-table-card {
+      background: #ffffff;
+      border-radius: 6px;
+      overflow-x: auto;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8e4;
+    }
+
+    table.admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+
+    table.admin-table thead th {
+      background-color: #216b43;
+      color: #ffffff;
+      text-align: left;
+      padding: 12px 16px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    table.admin-table tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #eaeeec;
+      vertical-align: middle;
+    }
+
+    table.admin-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.admin-table tbody tr:hover {
+      background-color: #f9fbfa;
+    }
+
+    .admin-quick-nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .admin-quick-nav a {
+      background: #ffffff;
+      border: 1px solid #d5dfd9;
+      color: #216b43;
+      padding: 6px 13px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .admin-quick-nav a:hover {
+      background: #216b43;
+      color: #ffffff;
+      border-color: #216b43;
+    }
+
+    .admin-panel-box {
+      background: #ffffff;
+      border: 1px solid #e2e8e4;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    @media (max-width: 1050px) {
+      .kpi-row {
+        grid-template-columns: repeat(3, minmax(150px, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .kpi-row {
+        grid-template-columns: repeat(2, minmax(130px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body class="admin-body">
+
+  <!-- Top Admin Header -->
+  <header class="admin-topbar" style="border-bottom: none;">
+    <a href="{% url 'owner_dashboard' %}" class="admin-topbar-brand">ReCircle Admin</a>
+
+    <div class="admin-topbar-links">
+      <a href="{% url 'home' %}">Website</a>
+      <a href="{% url 'products' %}">Products</a>
+      <a href="{% url 'admin:index' %}">Django Admin</a>
+      <a href="{% url 'edit_profile' %}">Profile</a>
+      <form method="POST" action="{% url 'logout' %}" class="inline-form">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <div class="admin-container">
+
+    {% if messages %}
+      <div class="django-messages" role="status">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <h1 class="admin-hero-title">Welcome, Administrator!</h1>
+    <p class="admin-hero-subtitle">Monitor and manage your ReCircle marketplace.</p>
+
+    <!-- 6-Card KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Buyers</div>
+        <div class="kpi-number">{{ overview.buyers }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Total Sellers</div>
+        <div class="kpi-number">{{ overview.sellers }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Total Products</div>
+        <div class="kpi-number">{{ overview.total_products }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Available Products</div>
+        <div class="kpi-number">{{ overview.available_products }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Booked Products</div>
+        <div class="kpi-number">{{ overview.booked_products }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Total Bookings</div>
+        <div class="kpi-number">{{ overview.total_orders }}</div>
+      </div>
+    </div>
+
+    <!-- Quick Jump Navigation -->
+    <div class="admin-quick-nav">
+      <a href="#sec-bookings">Booking History ({{ orders|length }})</a>
+      <a href="#sec-products">Manage Products ({{ overview.total_products }})</a>
+      <a href="#sec-users">Manage Users ({{ overview.total_users }})</a>
+      <a href="#sec-categories">Categories ({{ categories|length }})</a>
+      <a href="#sec-messages">Support Inbox ({{ overview.open_messages }} open)</a>
+      <a href="#sec-reviews">Reviews ({{ overview.total_reviews }})</a>
+    </div>
+
+    <!-- Booking History -->
+    <section id="sec-bookings" class="admin-section">
+      <h2 class="admin-section-heading">Booking History</h2>
+      <div class="admin-table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Buyer</th>
+              <th>Seller</th>
+              <th>Booking Date</th>
+              <th>Amount (₹)</th>
+              <th>Status</th>
+              <th>Control</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td>
+                  <a href="{% url 'product_detail' order.product.id %}">
+                    {{ order.product.product_name }}
+                  </a>
+                </td>
+                <td>{{ order.buyer_name }}</td>
+                <td>{{ order.product.seller.username }}</td>
+                <td>{{ order.booked_at|date:"M. j, Y, g:i a" }}</td>
+                <td>₹{{ order.total_amount }}</td>
+                <td>
+                  <span class="badge badge-{{ order.order_status }}">
+                    {{ order.get_order_status_display }}
+                  </span>
+                </td>
+                <td>
+                  {% if order.order_status == 'confirmed' %}
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                      <form method="POST" action="{% url 'owner_update_order' order.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="complete">
+                        <button type="submit" class="btn btn-primary btn-sm">Complete</button>
+                      </form>
+                      <form method="POST"
+                            action="{% url 'owner_update_order' order.id %}"
+                            onsubmit="return confirm('Cancel this booking and release the product back to available?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="cancel">
+                        <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                      </form>
+                    </div>
+                  {% else %}
+                    <span class="muted">Completed</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7">No bookings recorded yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Manage All Products -->
+    <section id="sec-products" class="admin-section">
+      <h2 class="admin-section-heading">Manage Products</h2>
+
+      <form method="GET" action="{% url 'owner_dashboard' %}#sec-products" class="filter-form" style="background: #ffffff;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="owner_q">Search Product / Seller / City</label>
+          <input type="text" id="owner_q" name="q" value="{{ filter_q }}" placeholder="Keyword...">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="owner_status">Status</label>
+          <select id="owner_status" name="status">
+            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All</option>
+            <option value="available" {% if status_filter == 'available' %}selected{% endif %}>Available</option>
+            <option value="booked" {% if status_filter == 'booked' %}selected{% endif %}>Booked</option>
+            <option value="sold" {% if status_filter == 'sold' %}selected{% endif %}>Sold</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button type="submit" class="btn btn-primary">Filter</button>
+          <a href="{% url 'owner_dashboard' %}#sec-products" class="btn btn-outline">Reset</a>
+        </div>
+      </form>
+
+      <div class="admin-table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Image</th>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Seller</th>
+              <th>Location</th>
+              <th>Price (₹)</th>
+              <th>Status Control</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+              <tr>
+                <td>#{{ product.id }}</td>
+                <td>
+                  {% if product.product_image %}
+                    <img src="{{ product.product_image.url }}"
+                         alt="{{ product.product_name }}"
+                         style="width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid #d5dfd9;">
+                  {% else %}
+                    <span class="muted" style="font-size: 0.8rem;">No image</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <a href="{% url 'product_detail' product.id %}"><strong>{{ product.product_name }}</strong></a>
+                </td>
+                <td>{{ product.category.name }}</td>
+                <td>{{ product.seller.username }}</td>
+                <td>{{ product.location }}</td>
+                <td>₹{{ product.price }}</td>
+                <td>
+                  <form method="POST" action="{% url 'owner_update_product_status' product.id %}" style="display: flex; gap: 6px; align-items: center;">
+                    {% csrf_token %}
+                    <select name="status" style="padding: 5px 8px; border-radius: 5px; border: 1px solid #c9c3b6;">
+                      <option value="available" {% if product.status == 'available' %}selected{% endif %}>Available</option>
+                      <option value="booked" {% if product.status == 'booked' %}selected{% endif %}>Booked</option>
+                      <option value="sold" {% if product.status == 'sold' %}selected{% endif %}>Sold</option>
+                    </select>
+                    <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                  </form>
+                </td>
+                <td>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <a href="{% url 'owner_edit_product' product.id %}" class="btn btn-accent btn-sm">
+                      Edit / Image
+                    </a>
+                    <form method="POST"
+                          action="{% url 'owner_delete_product' product.id %}"
+                          onsubmit="return confirm('Remove this listing from the marketplace?');">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="9">No products match the current filter.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Manage Users -->
+    <section id="sec-users" class="admin-section">
+      <h2 class="admin-section-heading">Manage Users</h2>
+      <div class="admin-table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>City</th>
+              <th>Account Status</th>
+              <th>Control</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td><strong>{{ u.username }}</strong></td>
+                <td>{{ u.get_full_name|default:"-" }}</td>
+                <td class="muted">{{ u.email|default:"-" }}</td>
+                <td>{{ u.userprofile.get_role_display|default:"User" }}</td>
+                <td>{{ u.userprofile.city|default:"-" }}</td>
+                <td>
+                  {% if u.is_active %}
+                    <span class="badge badge-available">Active</span>
+                  {% else %}
+                    <span class="badge badge-booked">Suspended</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if u != request.user and not u.is_superuser %}
+                    <form method="POST" action="{% url 'owner_toggle_user' u.id %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-outline btn-sm">
+                        {% if u.is_active %}Suspend{% else %}Activate{% endif %}
+                      </button>
+                    </form>
+                  {% else %}
+                    <span class="muted">Owner</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Manage Categories -->
+    <section id="sec-categories" class="admin-section">
+      <h2 class="admin-section-heading">Manage Categories</h2>
+      <div class="detail-layout">
+        <div class="admin-panel-box">
+          <form method="POST" action="{% url 'owner_create_category' %}">
+            {% csrf_token %}
+            <div class="form-group">
+              <label for="{{ category_form.name.id_for_label }}">New Category Name</label>
+              {{ category_form.name }}
+            </div>
+            <div class="form-group">
+              <label for="{{ category_form.description.id_for_label }}">Description</label>
+              {{ category_form.description }}
+            </div>
+            <button type="submit" class="btn btn-primary">Add Category</button>
+          </form>
+        </div>
+
+        <div class="admin-table-card">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Slug</th>
+                <th>Products</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cat in categories %}
+                <tr>
+                  <td><strong>{{ cat.name }}</strong></td>
+                  <td class="muted">{{ cat.slug }}</td>
+                  <td>{{ cat.product_count }}</td>
+                  <td>
+                    <form method="POST" action="{% url 'owner_delete_category' cat.id %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Inquiries -->
+    <section id="sec-messages" class="admin-section">
+      <h2 class="admin-section-heading">Support &amp; Contact Messages</h2>
+      <div class="admin-table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Sender</th>
+              <th>Subject &amp; Message</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for msg in contact_messages %}
+              <tr>
+                <td><strong>{{ msg.name }}</strong><br><span class="muted">{{ msg.email }}</span></td>
+                <td><strong>{{ msg.subject }}</strong><br><span class="muted">{{ msg.message }}</span></td>
+                <td>
+                  <span class="badge {% if msg.status == 'resolved' %}badge-available{% else %}badge-booked{% endif %}">
+                    {{ msg.get_status_display }}
+                  </span>
+                </td>
+                <td>{{ msg.submitted_at|date:"M. j, Y, g:i a" }}</td>
+                <td>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <form method="POST" action="{% url 'owner_toggle_contact' msg.id %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-outline btn-sm">
+                        {% if msg.status == 'open' %}Mark Resolved{% else %}Reopen{% endif %}
+                      </button>
+                    </form>
+                    <form method="POST" action="{% url 'owner_delete_contact' msg.id %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5">No contact messages yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Reviews Moderation -->
+    <section id="sec-reviews" class="admin-section">
+      <h2 class="admin-section-heading">Buyer Reviews Moderation</h2>
+      <div class="admin-table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Reviewer</th>
+              <th>Rating</th>
+              <th>Comment</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rev in reviews %}
+              <tr>
+                <td><a href="{% url 'product_detail' rev.product.id %}">{{ rev.product.product_name }}</a></td>
+                <td>{{ rev.user.username }}</td>
+                <td><span class="badge badge-available">{{ rev.rating }} / 5</span></td>
+                <td>{{ rev.comment }}</td>
+                <td>
+                  <form method="POST" action="{% url 'owner_delete_review' rev.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5">No reviews posted yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+</body>
+</html>

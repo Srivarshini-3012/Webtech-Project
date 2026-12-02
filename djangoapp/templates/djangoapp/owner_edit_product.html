@@ -1,0 +1,204 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Product | ReCircle Admin</title>
+  <link rel="stylesheet" href="{% static 'djangoapp/css/style.css' %}">
+  <style>
+    body.admin-body {
+      background-color: #f4f7f5;
+      color: #222222;
+    }
+
+    .admin-topbar {
+      background-color: #216b43;
+      color: #ffffff;
+      padding: 15px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .admin-topbar-brand {
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .admin-topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .admin-topbar-links a,
+    .admin-topbar-links button {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 500;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      font-family: inherit;
+    }
+
+    .admin-edit-wrap {
+      width: 92%;
+      max-width: 780px;
+      margin: 28px auto 40px;
+      background: #ffffff;
+      border: 1px solid #e2e8e4;
+      border-radius: 10px;
+      padding: 28px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+  </style>
+</head>
+<body class="admin-body">
+
+  <header class="admin-topbar" style="border-bottom: none;">
+    <a href="{% url 'owner_dashboard' %}" class="admin-topbar-brand">ReCircle Admin</a>
+    <div class="admin-topbar-links">
+      <a href="{% url 'owner_dashboard' %}">Admin Dashboard</a>
+      <a href="{% url 'home' %}">Website</a>
+      <a href="{% url 'products' %}">Products</a>
+      <form method="POST" action="{% url 'logout' %}" class="inline-form">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <div class="admin-edit-wrap">
+    <p style="margin-bottom: 12px;">
+      <a href="{% url 'owner_dashboard' %}#sec-products">&larr; Back to ReCircle Admin Dashboard</a>
+    </p>
+
+    <h2 style="margin-bottom: 6px;">Edit Product (Owner Control): {{ product.product_name }}</h2>
+    <p class="muted" style="margin-bottom: 20px;">
+      Seller: <strong>{{ product.seller.username }}</strong> &middot; Listing ID #{{ product.id }}
+    </p>
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-error">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form id="sellForm"
+          method="POST"
+          action="{% url 'owner_edit_product' product.id %}"
+          enctype="multipart/form-data"
+          novalidate>
+      {% csrf_token %}
+
+      <fieldset>
+        <legend>Product Details</legend>
+
+        <div class="form-group">
+          <label for="id_product_name">{{ form.product_name.label }} *</label>
+          {{ form.product_name }}
+          {{ form.product_name.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_category">{{ form.category.label }} *</label>
+          {{ form.category }}
+          {{ form.category.errors }}
+        </div>
+
+        <div class="form-group">
+          <label>{{ form.condition.label }} *</label>
+          <ul class="choice-list">
+            {% for radio in form.condition %}
+              <li>{{ radio }}</li>
+            {% endfor %}
+          </ul>
+          {{ form.condition.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_price">Price (₹) *</label>
+          {{ form.price }}
+          {{ form.price.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_location">City / Pickup Location *</label>
+          {{ form.location }}
+          {{ form.location.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_status">Listing Status</label>
+          <select id="id_status" name="status">
+            <option value="available" {% if product.status == 'available' %}selected{% endif %}>Available</option>
+            <option value="booked" {% if product.status == 'booked' %}selected{% endif %}>Booked</option>
+            <option value="sold" {% if product.status == 'sold' %}selected{% endif %}>Sold</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="id_description">{{ form.description.label }} *</label>
+          {{ form.description }}
+          <p id="charCount" class="char-count">0 / 500 characters</p>
+          {{ form.description.errors }}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Product Image, Document &amp; Delivery Options</legend>
+
+        <div class="form-group">
+          <label for="id_product_image">Product Photo (JPG, JPEG, PNG — max 5 MB)</label>
+          {% if product.product_image %}
+            <div style="margin: 8px 0;">
+              <img src="{{ product.product_image.url }}"
+                   alt="{{ product.product_name }}"
+                   style="max-width: 180px; max-height: 140px; border-radius: 6px; border: 1px solid #d5dfd9;">
+            </div>
+          {% endif %}
+          {{ form.product_image }}
+          {{ form.product_image.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="id_product_document">Condition Report / Invoice (PDF — max 10 MB)</label>
+          {{ form.product_document }}
+          {{ form.product_document.errors }}
+        </div>
+
+        <div class="form-group">
+          <label>{{ form.delivery_options.label }} *</label>
+          <ul class="choice-list">
+            {% for checkbox in form.delivery_options %}
+              <li>{{ checkbox }}</li>
+            {% endfor %}
+          </ul>
+          {{ form.delivery_options.errors }}
+        </div>
+
+        <div id="courierDetails" class="form-group hidden">
+          <label for="id_courier_address">Courier Pickup Address</label>
+          {{ form.courier_address }}
+          {{ form.courier_address.errors }}
+        </div>
+      </fieldset>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="{% url 'owner_dashboard' %}#sec-products" class="btn btn-outline">Cancel</a>
+      </div>
+      <p id="formStatus" class="form-message" role="alert"></p>
+    </form>
+  </div>
+
+  <script src="{% static 'djangoapp/js/script.js' %}"></script>
+</body>
+</html>

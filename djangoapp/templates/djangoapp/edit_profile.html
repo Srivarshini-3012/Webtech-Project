@@ -1,0 +1,52 @@
+{% extends 'djangoapp/base.html' %}
+
+{% block title %}Edit Profile | ReCircle{% endblock %}
+
+{% block content %}
+  <section class="card-section" style="max-width: 660px; margin: 0 auto 24px;">
+    <h2>Edit Your Profile</h2>
+
+    <div class="profile-header" style="margin-bottom: 20px;">
+      {% if profile.profile_image %}
+        <img src="{{ profile.profile_image.url }}" class="profile-avatar" alt="Current profile picture">
+      {% else %}
+        <div class="profile-avatar-default">{{ request.user.username|first|upper }}</div>
+      {% endif %}
+      <div>
+        <strong>{{ request.user.username }}</strong>
+        <p class="muted">Role: {{ profile.get_role_display }}</p>
+      </div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% if field.name == 'avatar_type' %}
+            <ul class="choice-list">
+              {% for radio in field %}
+                <li>{{ radio }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            {{ field }}
+          {% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="submit" class="btn btn-primary">Save Profile</button>
+        {% if profile.role == 'admin' %}
+          <a href="{% url 'owner_dashboard' %}" class="btn btn-outline">Back to Owner Control</a>
+        {% elif profile.role == 'seller' %}
+          <a href="{% url 'seller_dashboard' %}" class="btn btn-outline">Back to Seller Dashboard</a>
+        {% else %}
+          <a href="{% url 'buyer_dashboard' %}" class="btn btn-outline">Back to Buyer Dashboard</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+{% endblock %}

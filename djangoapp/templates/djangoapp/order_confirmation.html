@@ -1,0 +1,25 @@
+{% extends 'djangoapp/base.html' %}
+
+{% block title %}Booking Confirmed | ReCircle{% endblock %}
+
+{% block content %}
+  <div class="auth-card" style="max-width: 540px; text-align: center;">
+    <h2 style="border-left: none; padding-left: 0;">Booking Confirmed!</h2>
+    <p class="muted" style="margin-bottom: 18px;">
+      Order #{{ order.id }} has been recorded in our database and the item is now reserved for you.
+    </p>
+
+    <div class="info-card" style="text-align: left; margin-bottom: 20px;">
+      <h3>{{ product.product_name }}</h3>
+      <p><strong>Amount:</strong> ₹{{ order.total_amount }}</p>
+      <p><strong>Seller:</strong> {{ product.seller_display_name }}</p>
+      <p><strong>Handover Method:</strong> {{ order.delivery_option.label|default:"Standard" }}</p>
+      <p><strong>Status:</strong> <span class="badge badge-booked">Booked</span></p>
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+      <a href="{% url 'buyer_dashboard' %}" class="btn btn-primary">Go to Buyer Dashboard</a>
+      <a href="{% url 'products' %}" class="btn btn-outline">Browse More Products</a>
+    </div>
+  </div>
+{% endblock %}

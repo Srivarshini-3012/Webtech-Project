@@ -1,0 +1,35 @@
+{% extends 'djangoapp/base.html' %}
+
+{% block title %}Create Account | ReCircle{% endblock %}
+
+{% block content %}
+  <div class="auth-card" style="max-width: 560px;">
+    <h2 style="border-left: none; padding-left: 0;">Create Your Account</h2>
+    <p class="auth-subtitle">Join ReCircle as a Buyer or Seller.</p>
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-error">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="POST" action="{% url 'signup' %}">
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}
+            <small class="muted">{{ field.help_text|safe }}</small>
+          {% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+    </form>
+
+    <p style="text-align: center; margin-top: 14px;" class="muted">
+      Already have an account? <a href="{% url 'login' %}"><strong>Login</strong></a>
+    </p>
+  </div>
+{% endblock %}

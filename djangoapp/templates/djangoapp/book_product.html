@@ -1,0 +1,33 @@
+{% extends 'djangoapp/base.html' %}
+
+{% block title %}Book {{ product.product_name }} | ReCircle{% endblock %}
+
+{% block content %}
+  <section class="card-section" style="max-width: 580px; margin: 0 auto 24px;">
+    <h2>Confirm Your Booking</h2>
+
+    <div class="info-card" style="text-align: left; margin-bottom: 20px;">
+      <h3>{{ product.product_name }}</h3>
+      <p><strong>Price:</strong> ₹{{ product.price }}</p>
+      <p><strong>Seller:</strong> {{ product.seller_display_name }} ({{ product.location }})</p>
+      <p><strong>Category:</strong> {{ product.category.name }} &middot; {{ product.get_condition_display }}</p>
+    </div>
+
+    <form method="POST" action="{% url 'book_product' product.id %}">
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="submit" class="btn btn-primary">Confirm Booking</button>
+        <a href="{% url 'product_detail' product.id %}" class="btn btn-outline">Back to Product</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

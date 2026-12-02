@@ -1,0 +1,64 @@
+{% extends 'djangoapp/base.html' %}
+
+{% block title %}{{ seller_name }} | Seller Profile | ReCircle{% endblock %}
+
+{% block content %}
+  <section class="card-section">
+    <div class="profile-header">
+      {% if seller_profile and seller_profile.profile_image %}
+        <img src="{{ seller_profile.profile_image.url }}" alt="{{ seller_name }}" class="profile-avatar">
+      {% else %}
+        <div class="profile-avatar-default">{{ seller_name|first|upper }}</div>
+      {% endif %}
+
+      <div>
+        <h2 style="border-left: none; padding-left: 0; margin-bottom: 4px;">{{ seller_name }}</h2>
+        <p class="muted">@{{ seller.username }} &middot; City: {{ seller_profile.city|default:"India" }}</p>
+        <p>
+          <strong>Seller Rating:</strong>
+          {% if rating_summary.avg_rating %}
+            {{ rating_summary.avg_rating|floatformat:1 }} / 5 across {{ rating_summary.total_reviews }} review{{ rating_summary.total_reviews|pluralize }}
+          {% else %}
+            No buyer reviews yet
+          {% endif %}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card-section">
+    <h2>Listings by {{ seller_name }} ({{ products|length }})</h2>
+
+    {% if products %}
+      <div class="products-grid">
+        {% for product in products %}
+          <article class="product-card">
+            <div class="product-thumb">
+              {% if product.product_image %}
+                <img src="{{ product.product_image.url }}" alt="{{ product.product_name }}">
+              {% else %}
+                <span class="no-image">No image uploaded</span>
+              {% endif %}
+            </div>
+            <div>
+              <span class="badge badge-{{ product.status }}">{{ product.get_status_display }}</span>
+            </div>
+            <h3><a href="{% url 'product_detail' product.id %}">{{ product.product_name }}</a></h3>
+            <p class="muted">{{ product.category.name }} &middot; {{ product.get_condition_display }}</p>
+            <p class="price-tag">₹{{ product.price }}</p>
+            <p class="muted">Location: {{ product.location }}</p>
+            <div class="card-actions">
+              <a href="{% url 'product_detail' product.id %}" class="btn btn-outline btn-sm">View Listing</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">This seller currently has no listings.</p>
+    {% endif %}
+
+    <p style="margin-top: 18px;">
+      <a href="{% url 'products' %}" class="btn btn-outline">Back to Browse Products</a>
+    </p>
+  </section>
+{% endblock %}

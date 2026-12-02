@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ReCircle Marketplace{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'djangoapp/css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="{% url 'home' %}" class="brand-link">
+        <h1>ReCircle</h1>
+        <p class="tagline">Give your old items a new life</p>
+      </a>
+
+      <div class="header-auth">
+        {% if user.is_authenticated %}
+          <span class="user-pill">
+            Signed in as <strong>{{ user.username }}</strong>
+            ({{ user.userprofile.get_role_display|default:"Member" }})
+          </span>
+
+          {% if user.userprofile.role == 'admin' or user.is_superuser or user.is_staff %}
+            <a href="{% url 'owner_dashboard' %}" class="header-btn">Owner Panel</a>
+          {% elif user.userprofile.role == 'seller' %}
+            <a href="{% url 'seller_dashboard' %}" class="header-btn">Seller Dashboard</a>
+          {% else %}
+            <a href="{% url 'buyer_dashboard' %}" class="header-btn">Buyer Dashboard</a>
+          {% endif %}
+
+          <a href="{% url 'edit_profile' %}" class="header-btn">Profile</a>
+
+          <form method="POST" action="{% url 'logout' %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="header-btn header-btn-accent">Logout</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="header-btn">Login</a>
+          <a href="{% url 'signup' %}" class="header-btn header-btn-accent">Sign Up</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="Main navigation">
+    <ul>
+      <li>
+        <a href="{% url 'home' %}"
+           class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+          Home
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'products' %}"
+           class="{% if request.resolver_match.url_name == 'products' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}">
+          Browse Products
+        </a>
+      </li>
+      {% if user.is_authenticated and user.userprofile.role == 'seller' %}
+        <li>
+          <a href="{% url 'sell' %}"
+             class="{% if request.resolver_match.url_name == 'sell' %}active{% endif %}">
+            Sell an Item
+          </a>
+        </li>
+      {% endif %}
+      <li>
+        <a href="{% url 'support' %}"
+           class="{% if request.resolver_match.url_name == 'support' %}active{% endif %}">
+          Support &amp; Delivery
+        </a>
+      </li>
+      <li>
+        <a href="{% url 'contact' %}"
+           class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">
+          Contact Us
+        </a>
+      </li>
+      {% if user.userprofile.role == 'admin' or user.is_staff %}
+        <li>
+          <a href="{% url 'owner_dashboard' %}"
+             class="{% if request.resolver_match.url_name == 'owner_dashboard' %}active{% endif %}">
+            Owner Control
+          </a>
+        </li>
+        <li><a href="{% url 'admin:index' %}">Django Admin</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <main>
+    {% if messages %}
+      <div class="django-messages" role="status">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <p>
+      &copy; 2026 ReCircle Community Marketplace &middot;
+      <a href="{% url 'products' %}">Browse Listings</a> &middot;
+      <a href="{% url 'support' %}">Buyer &amp; Seller Guide</a> &middot;
+      <a href="{% url 'contact' %}">Contact Support</a>
+    </p>
+  </footer>
+
+  <form id="csrf-form" class="hidden">
+    {% csrf_token %}
+  </form>
+
+  <script src="{% static 'djangoapp/js/script.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

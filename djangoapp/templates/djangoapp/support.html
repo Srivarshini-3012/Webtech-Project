@@ -1,0 +1,66 @@
+{% extends 'djangoapp/base.html' %}
+
+{% block title %}Support &amp; Indian Delivery Check | ReCircle{% endblock %}
+
+{% block content %}
+  <section class="card-section">
+    <h2>ReCircle Help &amp; Support Guide</h2>
+    <p class="muted" style="margin-bottom: 16px;">
+      Everything you need to know about listing items, booking safely, and arranging delivery across India (all prices in ₹ INR).
+    </p>
+
+    <div class="card-group">
+      <div class="info-card" style="text-align: left;">
+        <h3>For Buyers</h3>
+        <ul style="margin-left: 18px; margin-top: 8px;">
+          <li>Filter products by keyword, category, condition, and budget in ₹ (INR).</li>
+          <li>Save favourite listings with the one-click Wishlist toggle.</li>
+          <li>Book available items and cancel confirmed bookings anytime before completion.</li>
+          <li>Leave honest ratings and reviews on listings.</li>
+        </ul>
+      </div>
+
+      <div class="info-card" style="text-align: left;">
+        <h3>For Sellers</h3>
+        <ul style="margin-left: 18px; margin-top: 8px;">
+          <li>Upload product photos (JPG/PNG) and spec documents (PDF).</li>
+          <li>Choose multiple handover options: Local Pickup, Courier, or Public Meetup.</li>
+          <li>Edit or remove available listings anytime from your Seller Dashboard.</li>
+          <li>Mark booked orders as Completed once handover finishes.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Third-party External API Integration + Fetch API Indian Pincode Lookup -->
+  <section class="card-section">
+    <h2>Indian Courier PIN Code Check (External API)</h2>
+    <p class="muted" style="margin-bottom: 12px;">
+      Verify Indian delivery locations using the <strong>{{ sample_pincode.provider }}</strong>.
+      Sample verified hub: <strong>{{ sample_pincode.pincode }}</strong> &mdash;
+      {{ sample_pincode.office }}, {{ sample_pincode.district }}, {{ sample_pincode.state }}.
+    </p>
+
+    <div style="max-width: 460px; margin-top: 14px;">
+      <div class="form-group">
+        <label for="pincodeInput">Enter 6-digit Indian PIN Code (Fetch API)</label>
+        <input type="text" id="pincodeInput" value="560001" maxlength="6" placeholder="e.g. 560001, 682001, 600001">
+      </div>
+      <button type="button"
+              id="checkPincodeBtn"
+              class="btn btn-primary"
+              data-api-url="{% url 'pincode_lookup_api' %}">
+        Check Delivery PIN Code
+      </button>
+      <p id="pincodeApiOutput" class="form-message"></p>
+    </div>
+  </section>
+
+  <section class="card-section">
+    <h2>Account &amp; Security</h2>
+    <p>
+      Forgot your password? Use our <a href="{% url 'forgot_password' %}">Security Question Password Reset</a>.
+      Need personal assistance? Send us a message on the <a href="{% url 'contact' %}">Contact Us</a> page.
+    </p>
+  </section>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends 'djangoapp/base.html' %}
+
+{% block title %}Browse Products | ReCircle{% endblock %}
+
+{% block content %}
+  <section id="listings" class="card-section">
+    <h2>Browse Second-hand Products</h2>
+    <p class="muted" style="margin-bottom: 14px;">
+      Search and filter listings stored in our SQLite database. Click any product title to view photos,
+      delivery options, and buyer reviews. All prices are listed in Indian Rupees (₹).
+    </p>
+
+    <!-- Server-side Search & Conditional Filter Form -->
+    <form method="GET" action="{% url 'products' %}" class="filter-form">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="q">Keyword / City / Seller</label>
+        <input type="text" id="q" name="q" value="{{ filter_q }}" placeholder="e.g. treadmill, sofa, Bengaluru">
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="all">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if filter_category == cat.slug %}selected{% endif %}>
+              {{ cat.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="condition">Condition</label>
+        <select id="condition" name="condition">
+          <option value="all">Any Condition</option>
+          {% for code, label in condition_choices %}
+            <option value="{{ code }}" {% if filter_condition == code %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="status">Availability</label>
+        <select id="status" name="status">
+          <option value="all">All Statuses</option>
+          {% for code, label in status_choices %}
+            <option value="{{ code }}" {% if filter_status == code %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="max_price">Max Price (₹)</label>
+        <input type="number" id="max_price" name="max_price" min="1" value="{{ filter_max_price }}" placeholder="e.g. 10000">
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="sort">Sort By</label>
+        <select id="sort" name="sort">
+          <option value="newest" {% if filter_sort == 'newest' %}selected{% endif %}>Newest First</option>
+          <option value="price_asc" {% if filter_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if filter_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+        </select>
+      </div>
+
+      <div style="display: flex; gap: 8px;">
+        <button type="submit" class="btn btn-primary">Apply Filters</button>
+        <a href="{% url 'products' %}" class="btn btn-outline">Reset</a>
+      </div>
+    </form>
+
+    <p class="muted">
+      Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+      ({{ page_obj.paginator.count }} total matching product{{ page_obj.paginator.count|pluralize }}).
+    </p>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <caption>Marketplace Listings</caption>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Condition</th>
+            <th>Price (₹)</th>
+            <th>Seller &amp; City</th>
+            <th>Rating</th>
+            <th>Status</th>
+            {% if user_role == 'buyer' %}
+              <th>Wishlist</th>
+            {% endif %}
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for product in products %}
+            <tr>
+              <td>
+                <a href="{% url 'product_detail' product.id %}">
+                  <strong>{{ product.product_name }}</strong>
+                </a>
+              </td>
+              <td>{{ product.category.name }}</td>
+              <td>{{ product.get_condition_display }}</td>
+              <td><strong>₹{{ product.price }}</strong></td>
+              <td>
+                <a href="{% url 'seller_detail' product.seller.id %}">
+                  {{ product.seller_display_name }}
+                </a>
+                <br><span class="muted">{{ product.location }}</span>
+              </td>
+              <td>
+                {% if product.avg_rating %}
+                  {{ product.avg_rating|floatformat:1 }} / 5 ({{ product.review_count }})
+                {% else %}
+                  <span class="muted">No reviews</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="badge badge-{{ product.status }}">{{ product.get_status_display }}</span>
+              </td>
+              {% if user_role == 'buyer' %}
+                <td>
+                  <button type="button"
+                          class="wishlist-btn {% if product.id in wishlist_ids %}added{% endif %}"
+                          data-product="{{ product.product_name }}"
+                          data-product-id="{{ product.id }}"
+                          data-url="{% url 'wishlist_action' product.id %}">
+                    {% if product.id in wishlist_ids %}Saved in Wishlist{% else %}+ Wishlist{% endif %}
+                  </button>
+                </td>
+              {% endif %}
+              <td>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                  <a href="{% url 'product_detail' product.id %}" class="btn btn-outline btn-sm">Details</a>
+                  {% if product.status == 'available' %}
+                    {% if user_role == 'buyer' %}
+                      <a href="{% url 'book_product' product.id %}" class="btn btn-primary btn-sm">Book Now</a>
+                    {% elif not request.user.is_authenticated %}
+                      <a href="{% url 'login' %}" class="btn btn-accent btn-sm">Login to Buy</a>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="9">No products matched your search criteria. Try clearing a filter.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if is_paginated %}
+      <nav class="pagination" aria-label="Product pagination">
+        {% if page_obj.has_previous %}
+          <a href="?{% if query_string %}{{ query_string }}&{% endif %}page=1">&laquo; First</a>
+          <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+        {% endif %}
+
+        <span class="current">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+          <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+          <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  </section>
+
+  {% if user_role == 'buyer' %}
+    <section id="wishlist-section" class="card-section">
+      <h2>My Wishlist (<span id="wishlistCount">{{ wishlist_items|length }}</span>)</h2>
+      <p id="wishlistEmpty" class="muted {% if wishlist_items %}hidden{% endif %}">
+        You haven't saved any items yet. Click "+ Wishlist" on any listing above.
+      </p>
+      <ul id="wishlistList" class="wishlist-items">
+        {% for item in wishlist_items %}
+          <li data-product-id="{{ item.product.id }}">
+            <a href="{% url 'product_detail' item.product.id %}">{{ item.product.product_name }}</a>
+            <span class="muted">₹{{ item.product.price }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <aside class="tips-box">
+    <h3>Buyer Safety Tips</h3>
+    <ul>
+      <li>Review uploaded condition photos and PDF specifications before booking.</li>
+      <li>Check seller ratings and past listings on their public profile.</li>
+      <li>Choose Public Meetup or Local Pickup when inspecting high-value items.</li>
+    </ul>
+  </aside>
+{% endblock %}
