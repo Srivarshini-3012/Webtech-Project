@@ -16,9 +16,8 @@ ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
     'testserver',
-    'recircle-marketplace-cuf145x4u-sri-varshini1.vercel.app',
+    '.vercel.app',
 ]
-
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
